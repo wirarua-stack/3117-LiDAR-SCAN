@@ -130,3 +130,18 @@ test('restart recovers an interrupted processing job', async t => {
   const get = path => fetch(`http://127.0.0.1:${service.server.address().port}${path}`,{headers:{Authorization:`Bearer ${token}`}});
   assert.equal((await completed(get,id)).status,'done');
 });
+
+test('accepted source without a job index is retained and cannot be overwritten', async t => {
+  const directory = await temporary(t), id = randomUUID(), folder = join(directory,id);
+  await mkdir(folder);
+  const original = body(frame([pixel(10)]));
+  await writeFile(join(folder,'capture.ndjson'),original);
+  const service = await createProcessingServer({directory,token});
+  await new Promise(resolve => service.server.listen(0,'127.0.0.1',resolve));
+  t.after(() => service.close());
+  const response = await fetch(`http://127.0.0.1:${service.server.address().port}/v1/jobs/${id}`, {
+    method:'PUT', headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/x-ndjson'}, body:body(frame())
+  });
+  assert.equal(response.status,409);
+  assert.equal(await readFile(join(folder,'capture.ndjson'),'utf8'),original);
+});

@@ -154,8 +154,11 @@ private final class ProcessingModel: ObservableObject {
 
 struct SimpleScanHome: View {
     @StateObject private var model = ProcessingModel()
-    @State private var scanning = false, settings = false, oldLibrary = false
-    @State private var origin = "", token = ""
+    @State private var scanning = false
+    @State private var settings = false
+    @State private var oldLibrary = false
+    @State private var origin = ""
+    @State private var token = ""
     var body: some View {
         NavigationStack {
             List {

@@ -11,5 +11,6 @@
   <key>UISupportedInterfaceOrientations~ipad</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
   <key>CFBundleDisplayName</key><string>3117 LiDAR SCAN</string>
   <key>NSCameraUsageDescription</key><string>3117 LiDAR SCAN uses the camera and LiDAR sensor to capture building geometry.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Send the scan to your configured computer on the local network and receive the processed point cloud.</string>
   <key>UIApplicationSupportsIndirectInputEvents</key><true/>
 </dict></plist>

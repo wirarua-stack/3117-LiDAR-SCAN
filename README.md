@@ -1,5 +1,9 @@
 # 3117 LiDAR SCAN
 
+## Simple scan workflow — development branch
+
+The `codex/simple-scan-processing` branch simplifies the native home screen to **start scanning → finish and send → receive colored PLY/XYZ**. The iPad retains sampled depth/RGB frames; a separate [processing service](processing/README.md) reconstructs the cloud. Existing code, Git history and scans are preserved, and the previous project library remains accessible. No public server or signed iPad build has been provisioned. See [setup boundaries and acceptance gates](docs/simple-scan-flow.md). The features below describe the retained legacy tools unless stated otherwise.
+
 ## Browser edition
 
 The new [browser workspace source](browser/README.md) opens imported scans without installing an app: OBJ, ASCII PLY, XYZ and 3117 mesh/project JSON; interactive 3D viewing, A/B measurements, IndexedDB project storage, JSON backup and CSV reports. Run `node serve.mjs` from `browser/` for local use. This is **not live LiDAR capture** and does not replace native ARKit acquisition. Safari/iPad WebXR depth support is absent in the [MDN compatibility data](https://github.com/mdn/browser-compat-data/blob/main/api/XRCPUDepthInformation.json). Scan data are processed locally, not uploaded by the application. Physical iPad/browser validation remains outstanding.
