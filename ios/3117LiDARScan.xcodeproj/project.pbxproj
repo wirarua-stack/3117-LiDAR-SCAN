@@ -6,6 +6,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A10000000000000000000012 /* RemoteCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012; };
+		A10000000000000000000013 /* ProcessingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013; };
 		A10000000000000000000001 /* LiDARScanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* LiDARScanApp.swift */; };
 		A10000000000000000000002 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* DashboardView.swift */; };
 		A10000000000000000000003 /* CaptureScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* CaptureScreen.swift */; };
@@ -18,6 +20,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A20000000000000000000012 /* RemoteCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capture/RemoteCapture.swift; sourceTree = "<group>"; };
+		A20000000000000000000013 /* ProcessingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/ProcessingFlow.swift; sourceTree = "<group>"; };
 		A20000000000000000000001 /* LiDARScanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/LiDARScanApp.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/DashboardView.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* CaptureScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capture/CaptureScreen.swift; sourceTree = "<group>"; };
@@ -33,7 +37,7 @@
 
 /* Begin PBXGroup section */
 		A30000000000000000000001 = {isa = PBXGroup; children = (A30000000000000000000002 /* ios */, A30000000000000000000003 /* Products */); sourceTree = "<group>"; };
-		A30000000000000000000002 /* ios */ = {isa = PBXGroup; children = (A20000000000000000000001, A20000000000000000000002, A20000000000000000000003, A20000000000000000000004, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007, A20000000000000000000008, A20000000000000000000009, A20000000000000000000010); path = .; sourceTree = "<group>"; };
+		A30000000000000000000002 /* ios */ = {isa = PBXGroup; children = (A20000000000000000000001, A20000000000000000000002, A20000000000000000000003, A20000000000000000000004, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007, A20000000000000000000008, A20000000000000000000009, A20000000000000000000010, A20000000000000000000012, A20000000000000000000013); path = .; sourceTree = "<group>"; };
 		A30000000000000000000003 /* Products */ = {isa = PBXGroup; children = (A20000000000000000000011 /* 3117 LiDAR SCAN.app */); name = Products; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
@@ -49,7 +53,7 @@
 		A60000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 /* Begin PBXSourcesBuildPhase section */
-		A60000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006, A10000000000000000000007, A10000000000000000000008, A10000000000000000000009); runOnlyForDeploymentPostprocessing = 0; };
+		A60000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006, A10000000000000000000007, A10000000000000000000008, A10000000000000000000009, A10000000000000000000012, A10000000000000000000013); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 /* Begin PBXFrameworksBuildPhase section */
 		A60000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };

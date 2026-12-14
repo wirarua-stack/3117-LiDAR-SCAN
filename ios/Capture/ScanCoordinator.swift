@@ -15,6 +15,7 @@ final class ScanCoordinator: NSObject, ObservableObject, ARSessionDelegate {
     @Published private(set) var depthStatus = "Waiting for high-confidence LiDAR depth"
     var hasCapture: Bool { meshCount > 0 || pointCount > 0 || depthTask != nil }
     private let depthStore = DepthFusionStore()
+    private let remoteRecorder: RemoteCaptureRecorder?
     private var depthTask: Task<Void, Never>?
     private var lastDepthTimestamp: TimeInterval = -.infinity
     @Published private(set) var isScanning = false
@@ -29,7 +30,8 @@ final class ScanCoordinator: NSObject, ObservableObject, ARSessionDelegate {
     let arView = ARView(frame: .zero)
     private var samples: [UUID: MeshSample] = [:]
 
-    override init() {
+    init(remoteRecording: Bool = false) {
+        remoteRecorder = remoteRecording ? RemoteCaptureRecorder() : nil
         super.init()
         // Prime thermal monitoring before CaptureScreen subscribes to notifications.
         _ = ProcessInfo.processInfo.thermalState
@@ -61,13 +63,13 @@ final class ScanCoordinator: NSObject, ObservableObject, ARSessionDelegate {
         }
         guard isSupported else { status = "This device does not support LiDAR scene depth and mesh reconstruction."; return }
         let configuration = ARWorldTrackingConfiguration()
-        configuration.sceneReconstruction = .mesh
+        if remoteRecorder == nil { configuration.sceneReconstruction = .mesh }
         configuration.frameSemantics.insert(.sceneDepth)
         configuration.environmentTexturing = .automatic
         arView.session.delegate = self
         arView.session.delegateQueue = .main
         arView.automaticallyConfigureSession = false
-        arView.debugOptions.insert(.showSceneUnderstanding)
+        if remoteRecorder == nil { arView.debugOptions.insert(.showSceneUnderstanding) }
         arView.session.run(configuration, options: reset ? [.resetTracking, .removeExistingAnchors] : [])
         started = true
         isScanning = true
@@ -98,6 +100,12 @@ final class ScanCoordinator: NSObject, ObservableObject, ARSessionDelegate {
         if let cloud = await depthStore.snapshot() { return meshes + [cloud] }
         return meshes
     }
+    func finishRemoteCapture() async throws -> URL {
+        pause(reason: "Preparing upload…")
+        await depthTask?.value
+        guard let remoteRecorder else { throw RemoteCaptureError.empty }
+        return try await remoteRecorder.finish()
+    }
     private var firstMeasurementPoint: SIMD3<Float>?
 
     func markMeasurementPoint() {
@@ -122,15 +130,32 @@ final class ScanCoordinator: NSObject, ObservableObject, ARSessionDelegate {
     nonisolated func session(_ session: ARSession, didAdd anchors: [ARAnchor]) { ingest(anchors) }
     nonisolated func session(_ session: ARSession, didUpdate frame: ARFrame) {
         MainActor.assumeIsolated {
-            guard isScanning, depthTask == nil, frame.timestamp - lastDepthTimestamp >= 0.2 else { return }
+            guard isScanning, depthTask == nil, frame.timestamp - lastDepthTimestamp >= (remoteRecorder == nil ? 0.2 : 0.5) else { return }
             guard case .normal = frame.camera.trackingState else {
                 depthStatus = "Depth paused until tracking is normal"; return
             }
             lastDepthTimestamp = frame.timestamp
-            guard let sample = DepthFrameSampler.sample(frame) else {
+            guard let sample = DepthFrameSampler.sample(frame, step: remoteRecorder == nil ? 4 : 8) else {
                 depthStatus = "No supported depth/confidence/color frame yet"; return
             }
             depthTask = Task {
+                if let remoteRecorder {
+                    defer { depthTask = nil }
+                    do {
+                        let result = try await remoteRecorder.append(sample)
+                        guard !closed else { return }
+                        pointCount = result.samples; depthFrameCount = result.frames
+                        depthStatus = "Depth frames saved on iPad • send when finished"
+                        if result.full {
+                            capacityReached = true
+                            pause(reason: "Capture limit reached. Finish and send this area.")
+                        }
+                    } catch {
+                        capacityReached = true
+                        pause(reason: "Capture storage error: \(error.localizedDescription)")
+                    }
+                    return
+                }
                 let result = await depthStore.integrate(sample)
                 depthTask = nil
                 guard !closed else { return }
@@ -147,7 +172,7 @@ final class ScanCoordinator: NSObject, ObservableObject, ARSessionDelegate {
     nonisolated func session(_ session: ARSession, didRemove anchors: [ARAnchor]) {
         let ids = anchors.map(\.identifier)
         MainActor.assumeIsolated {
-            guard isScanning else { return }
+            guard isScanning, remoteRecorder == nil else { return }
             for id in ids {
                 if let removed = samples.removeValue(forKey: id) {
                     vertexCount -= removed.vertices.count; triangleCount -= removed.triangles.count
@@ -187,7 +212,7 @@ final class ScanCoordinator: NSObject, ObservableObject, ARSessionDelegate {
         guard !meshAnchors.isEmpty else { return }
         // Delegate queue is explicitly main: copy buffers synchronously, with no queued mesh Tasks.
         MainActor.assumeIsolated {
-            guard isScanning else { return }
+            guard isScanning, remoteRecorder == nil else { return }
             for anchor in meshAnchors {
                 let old = samples[anchor.identifier]
                 let vertices = vertexCount - (old?.vertices.count ?? 0) + anchor.geometry.vertices.count
@@ -207,7 +232,7 @@ final class ScanCoordinator: NSObject, ObservableObject, ARSessionDelegate {
 
 /// Copies a small, bounded sample while ARKit owns the frame. Buffer row padding is respected.
 private enum DepthFrameSampler {
-    static func sample(_ frame: ARFrame) -> DepthFrameSample? {
+    static func sample(_ frame: ARFrame, step: Int = 4) -> DepthFrameSample? {
         guard let depth = frame.sceneDepth, let confidence = depth.confidenceMap else { return nil }
         let map = depth.depthMap, color = frame.capturedImage
         let width = CVPixelBufferGetWidth(map), height = CVPixelBufferGetHeight(map)
@@ -235,10 +260,10 @@ private enum DepthFrameSampler {
               depthStride >= width * 4, confidenceStride >= width, yStride >= yw, uvStride >= uvw * 2 else { return nil }
         var pixels: [DepthPixel] = []
         pixels.reserveCapacity(((width + 3) / 4) * ((height + 3) / 4))
-        for y in stride(from: 0, to: height, by: 4) {
+        for y in stride(from: 0, to: height, by: step) {
             let depths = depthBase.advanced(by: y * depthStride).assumingMemoryBound(to: Float.self)
             let confidences = confidenceBase.advanced(by: y * confidenceStride).assumingMemoryBound(to: UInt8.self)
-            for x in stride(from: 0, to: width, by: 4) {
+            for x in stride(from: 0, to: width, by: step) {
                 let z = depths[x]
                 guard confidences[x] == 2, z.isFinite, z >= 0.2, z <= 5 else { continue }
                 // Native sensor coordinates, not screen/display orientation.

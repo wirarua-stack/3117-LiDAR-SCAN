@@ -6,7 +6,7 @@ struct LiDARScanApp: App {
 
     var body: some Scene {
         WindowGroup {
-            DashboardView()
+            SimpleScanHome()
                 .environmentObject(library)
         }
     }

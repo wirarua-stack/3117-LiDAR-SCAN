@@ -95,11 +95,11 @@ struct DepthCloudMetadata: Codable, Sendable {
     var colorConversion = "BT.601 YCbCr approximation; not color calibrated"
 }
 
-struct DepthPixel: Sendable {
+struct DepthPixel: Codable, Sendable {
     let x: Float; let y: Float; let depth: Float; let confidence: UInt8; let color: PointRGB
 }
 
-struct DepthFrameSample: Sendable {
+struct DepthFrameSample: Codable, Sendable {
     // Intrinsics scaled to depth-map resolution; pixels and RGB use native sensor orientation.
     let fx: Float; let fy: Float; let cx: Float; let cy: Float
     let cameraToWorld: Matrix4x4
