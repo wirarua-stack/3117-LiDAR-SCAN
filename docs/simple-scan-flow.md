@@ -23,6 +23,8 @@ Scope agreed on 2026-12-15: simplify the product, **preserving old code and all 
 
 ## Physical acceptance before real work
 
+For the owner's current no-public-access decision, start with the [Thai offline iPad test checklist](ipad-offline-test.md). It is a pending acceptance plan, not evidence of a completed physical-device test.
+
 1. Sign/install this branch on a supported iPad. With no endpoint configured, scan for 30 seconds, tap **จบและเก็บบน iPad**, reopen the app and share the retained NDJSON source. Confirm the send button is disabled and no scan upload occurs. Do not mistake the source file for a finished PLY/XYZ. When the owner later approves a connection, set up HTTPS and verify wrong keys, invalid URLs and redirects fail without leaking the key or scan to another origin.
 2. Scan a measured corner with color targets for 30–60 seconds. Check orientation, camera motion, color alignment and metric scale in independent viewing software.
 3. Finish and send, wait for processing, share PLY/XYZ and confirm both contain the expected points. Record error versus a tape/laser reference; do not infer accuracy from voxel size.
