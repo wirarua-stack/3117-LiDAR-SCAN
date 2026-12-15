@@ -18,3 +18,5 @@ DerivedData/
 *.xcarchive/
 web/
 processing-data/
+exchange-data/
+.tools/

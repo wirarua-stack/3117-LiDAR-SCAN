@@ -12,5 +12,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test processing/test.mjs
+      - run: node --test processing/test.mjs processing/exchange.test.mjs
       - run: node --check processing/local.mjs
+      - run: node --check processing/exchange.mjs

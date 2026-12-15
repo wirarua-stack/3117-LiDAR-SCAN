@@ -1,5 +1,11 @@
 # 3117 LiDAR SCAN
 
+## Free iPad-to-Windows exchange — development branch
+
+The current trial path is **RTAB-Map on iPad → private Google Drive INBOX → Windows RTAB-Map processing → PLY/XYZ in OUTBOX → iPad**. This uses the existing free, open-source RTAB-Map App Store app for capture, without signing our own app. The new file-based worker retains originals, deduplicates jobs, validates output and creates a separate lightweight browser preview. It opens no public listener or tunnel. Google Drive for desktop must be signed in and syncing, and Windows must stay on.
+
+Follow the [Thai setup and first-scan guide](docs/rtabmap-drive-workflow.md). Start with `Configure-3117-Exchange.cmd`, then `Start-3117-Exchange.cmd`. This is not yet a validated end-to-end capture system: automated exchange tests use explicitly synthetic fixtures, and a real iPad database plus cloud round-trip still need testing. Existing native code, history and scans are preserved.
+
 ## Simple scan workflow — development branch
 
 The `codex/simple-scan-processing` branch simplifies the native home screen to **start scanning → finish and send → receive colored PLY/XYZ**. The iPad retains sampled depth/RGB frames; a separate [processing service](processing/README.md) reconstructs the cloud. Existing code, Git history and scans are preserved, and the previous project library remains accessible. No public server or signed iPad build has been provisioned. See [setup boundaries and acceptance gates](docs/simple-scan-flow.md). The features below describe the retained legacy tools unless stated otherwise.
