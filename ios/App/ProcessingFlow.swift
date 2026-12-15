@@ -44,7 +44,7 @@ private final class ProcessingModel: ObservableObject {
     @Published var token = ProcessingCredential.read()
     @Published private(set) var captures: [PendingCapture] = []
     @Published private(set) var busy = false
-    @Published private(set) var status = "พร้อมสแกน — ตั้งค่าปลายทางครั้งแรกก่อนใช้งาน"
+    @Published private(set) var status = "พร้อมสแกน — เก็บข้อมูลบน iPad ได้โดยยังไม่ต้องเชื่อมเซิร์ฟเวอร์"
     @Published var error: String?
     private let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
@@ -166,8 +166,8 @@ struct SimpleScanHome: View {
                     Text("สแกนพื้นที่ → ส่งประมวลผล → รับ Point Cloud").font(.title2.bold())
                     Text("ข้อมูลความลึก สี และตำแหน่งกล้องจะส่งไปยังเซิร์ฟเวอร์ที่ตั้งค่าไว้เมื่อกด ‘จบและส่ง’ ไม่ส่งข้อมูลไปยังบริการอื่น").font(.footnote)
                     Button("เริ่มสแกน", systemImage: "viewfinder") { scanning = true }
-                        .buttonStyle(.borderedProminent).disabled(!model.configured || model.busy || model.captures.count >= 20)
-                    if !model.configured { Text("ตั้งค่าที่อยู่เซิร์ฟเวอร์ HTTPS และกุญแจเข้าถึงก่อนใช้งานครั้งแรก").font(.caption) }
+                        .buttonStyle(.borderedProminent).disabled(model.busy || model.captures.count >= 20)
+                    if !model.configured { Text("สแกนและเก็บต้นฉบับบน iPad ได้ก่อน ตั้งค่า HTTPS และกุญแจเข้าถึงเมื่อต้องการส่งประมวลผลเป็น Point Cloud").font(.caption) }
                     if model.captures.count >= 20 { Text("เก็บครบ 20 งานแล้ว กรุณาสำรองและให้ผู้ดูแลจัดพื้นที่ก่อนสแกนเพิ่ม ระบบไม่ได้ลบงานเก่า") }
                     Text(model.status)
                     if model.busy { ProgressView() }
@@ -211,7 +211,7 @@ struct SimpleScanHome: View {
                 }
             }
             .fullScreenCover(isPresented: $scanning, onDismiss: { model.refresh() }) {
-                SimpleCaptureView { file, send in
+                SimpleCaptureView(canSend: model.configured) { file, send in
                     scanning = false
                     if send, let file { Task { await model.process(file) } }
                 }
@@ -225,6 +225,7 @@ struct SimpleScanHome: View {
 }
 
 private struct SimpleCaptureView: View {
+    let canSend: Bool
     let finished: (URL?, Bool) -> Void
     @Environment(\.scenePhase) private var phase
     @StateObject private var scan = ScanCoordinator(remoteRecording: true)
@@ -241,9 +242,9 @@ private struct SimpleCaptureView: View {
                     Text("บันทึกแล้ว \(scan.depthFrameCount) เฟรม • \(scan.pointCount) ตัวอย่างความลึก")
                     HStack {
                         Button(scan.isScanning ? "พัก" : "สแกนต่อ") { if scan.isScanning { scan.pause() } else { scan.resume() } }
-                        Button("จบและส่งประมวลผล") { finish(send: true) }.buttonStyle(.borderedProminent).disabled(scan.depthFrameCount == 0)
+                        Button(canSend ? "จบและส่งประมวลผล" : "จบและเก็บบน iPad") { finish(send: canSend) }.buttonStyle(.borderedProminent).disabled(scan.depthFrameCount == 0)
                     }
-                    Text("ข้อมูลบันทึกบน iPad ก่อนส่ง • หนึ่งงานไม่เกิน 300 เฟรม").font(.caption)
+                    Text(canSend ? "ข้อมูลบันทึกบน iPad ก่อนส่ง • หนึ่งงานไม่เกิน 300 เฟรม" : "ยังไม่ส่งข้อมูลออกจาก iPad • ตั้งค่าปลายทางภายหลังได้ • ไม่เกิน 300 เฟรม").font(.caption)
                     if busy { ProgressView("กำลังปิดไฟล์สแกน…") }
                 }.padding().background(.ultraThinMaterial).disabled(busy)
             }.navigationTitle("สแกนพื้นที่").navigationBarTitleDisplayMode(.inline)

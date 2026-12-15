@@ -20,6 +20,8 @@ After compile verification, configure the owner's Apple Developer Program member
 
 ## Current evidence
 
-The private repository is now connected at `https://github.com/wirarua-stack/3117-LiDAR-SCAN`. On 2026-10-14, [run 38499242569](https://github.com/wirarua-stack/3117-LiDAR-SCAN/actions/runs/38499242569) succeeded for commit `549c1cb2b8cba8fd0aa2a36397182aee7c6951a3`, using Xcode 16.4 and the iOS 18.5 SDK. All five package tests passed, as did Simulator Debug and unsigned iPad Release compilation. Diagnostic artifact: `build-logs-38499242569-1` (14-day retention). No signing or physical-device test was performed.
+The public open-source repository is connected at `https://github.com/wirarua-stack/3117-LiDAR-SCAN`. For the current simple-scan branch, use the same-commit evidence in [implementation status](implementation-status.md), not an earlier passing run. The owner selected offline iPad preparation before any public processing connection; installation still requires signing, and no distribution workflow or signing secrets have been configured.
+
+Historical evidence: on 2026-10-14, [run 38499242569](https://github.com/wirarua-stack/3117-LiDAR-SCAN/actions/runs/38499242569) succeeded for commit `549c1cb2b8cba8fd0aa2a36397182aee7c6951a3`, using Xcode 16.4 and the iOS 18.5 SDK. All five package tests passed, as did Simulator Debug and unsigned iPad Release compilation. Diagnostic artifact: `build-logs-38499242569-1` (14-day retention, may no longer be available). No signing or physical-device test was performed.
 
 References: [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), [workflow artifacts](https://docs.github.com/en/actions/tutorials/store-and-share-data).

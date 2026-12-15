@@ -1,6 +1,8 @@
 # Implementation status — 2026-12-15
 
-Windows-first choice confirmed: `processing/local.mjs` was started as a hidden local helper and passed its authenticated health check on `127.0.0.1:8787`. The owner key is retained in ignored `processing-data/owner-key.txt`, never printed or committed. No real site data was uploaded. HTTPS access from iPad and signing/install remain outstanding.
+Windows-first choice confirmed: `processing/local.mjs` was started as a hidden local helper and passed its authenticated health check on `127.0.0.1:8787`. The owner key is retained in ignored `processing-data/owner-key.txt`, never printed or committed. No real site data was uploaded. The owner confirmed that the iPad will send from a different network / the field. HTTPS access from iPad and signing/install remain outstanding; no tunnel, router port forwarding or public listener has been enabled.
+
+The owner subsequently chose not to enable internet access yet and to prepare the iPad test app first. The simple screen now permits scanning before endpoint configuration; its finish action saves on iPad without uploading, while send/retrieve remains disabled until configured. Offline source retention is not a completed remote point cloud. Native compilation and physical acceptance of this UI change still need verification.
 
 Initial simple-flow source `a5ff9984c2c3ec66e91b872a6de30349a7f97212`: [processing CI 49423522550](https://github.com/wirarua-stack/3117-LiDAR-SCAN/actions/runs/49423522550) and [browser CI 49423522344](https://github.com/wirarua-stack/3117-LiDAR-SCAN/actions/runs/49423522344) passed. [macOS run 49423522398](https://github.com/wirarua-stack/3117-LiDAR-SCAN/actions/runs/49423522398) passed core unit tests but found invalid multi-variable SwiftUI State declarations. Those declarations have been split, and native compilation must be verified again. Historical passing builds below must not be used as evidence for the new UI or uploader.
 
